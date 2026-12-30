@@ -24,27 +24,41 @@ for word in CUSTOM_WORDS:
 # 常用没有区分度的词汇
 COMMON_WORDS = {
     "的", "了", "在", "是", "有", "和", "与", "或", "但", "而",
-    "因为", "所以", "如果", "那么", "即使", "虽然", "但是","什么","怎么","为什么","如何"}
+    "因为", "所以", "如果", "那么", "即使", "虽然", "但是","什么","怎么","为什么","如何"
+    "吗", "呢", "请问", "里", "中", "我"}
 
 #返回关键词集合
 def extract_keywords(text):
-    words = jieba.cut(text)
+    words = jieba.cut(text.lower())
     keywords = {word for word in words if word not in COMMON_WORDS and word.isalnum()}
     return keywords
 # 每个问题建立关键词
 def build_question_keywords(knowledge):
     return {question: extract_keywords(question) for question in knowledge}
 #匹配函数
-def match_question(user_question, question_keywords):
+def match_question(user_question, question_keywords,keyword_index):
     user_keywords = extract_keywords(user_question)
+    candidate_questions = set()
+    for keyword in user_keywords:
+        if keyword in keyword_index:
+            candidate_questions.update(keyword_index[keyword])
     best_match = None
     max_overlap = 0
     for question, keywords in question_keywords.items():
+        if question not in candidate_questions:
+            continue
         overlap = len(user_keywords & keywords)
         if overlap > max_overlap:
             max_overlap = overlap
             best_match = question
     return best_match
+#建立索引
+def build_keyword_index(question_keywords):
+    keyword_index = {}
+    for question, keywords in question_keywords.items():
+        for keyword in keywords:
+            keyword_index.setdefault(keyword, set()).add(question)
+    return keyword_index
 
 if __name__ == "__main__":
     knowledge = load_knowledge(KB_PATH)
@@ -57,7 +71,7 @@ if __name__ == "__main__":
     print("所有关键词: {}".format(all_keywords))
     #测试匹配函数
     test_question = "什么是人工智能？"
-    matched_question = match_question(test_question, question_keywords)
+    matched_question = match_question(test_question, question_keywords, build_keyword_index(question_keywords))
     print("用户问题: {}".format(test_question))
     if matched_question:
         print("匹配到的问题: {}".format(matched_question))

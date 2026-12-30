@@ -1,16 +1,16 @@
 import tkinter as tk
 from tkinter import scrolledtext
-from main import KB_PATH, load_knowledge, build_question_keywords, match_question
+from main import KB_PATH, load_knowledge, build_question_keywords, match_question, build_keyword_index, extract_keywords
 knowledge = load_knowledge(KB_PATH)
+question_keywords = build_question_keywords(knowledge)
+keyword_index = build_keyword_index(question_keywords)
 history = []
 def find_answer(question):
-    question_keywords = build_question_keywords(knowledge)
-    matched_question = match_question(question, question_keywords)
+    matched_question = match_question(question, question_keywords, keyword_index)
+    show(f"用户问题: {question}")
     if matched_question:
         answer = knowledge[matched_question]
-        show(f"用户问题: {question}")
         show(f"匹配到的问题: {matched_question}\n答案: {answer}")
-        history.append((question, matched_question, answer))
     else:
         show("抱歉，未找到相关答案…请尝试其他问题。")
 def show(text):
@@ -25,8 +25,10 @@ def ask(event=None):
         show("提示：请输入问题！")
         return
     if question.lower() == "退出":
+        print("提问记录：", history)
         windows.destroy()
         return
+    history.append(question)
     find_answer(question)
     entry.delete(0, tk.END)
 
