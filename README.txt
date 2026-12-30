@@ -37,4 +37,4 @@
   仅按关键词字面匹配，不能识别同义词和不同的表达方式。
 
 八、项目地址
-  github.com/rongzhang-vivant/ai-question-systemß
+  github.com/rongzhang-vivant/ai-question-system
