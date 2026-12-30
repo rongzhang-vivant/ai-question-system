@@ -35,7 +35,7 @@ def extract_keywords(text):
 def build_question_keywords(knowledge):
     return {question: extract_keywords(question) for question in knowledge}
 #匹配函数
-def match_question(user_question, question_keywords, knowledge):
+def match_question(user_question, question_keywords):
     user_keywords = extract_keywords(user_question)
     best_match = None
     max_overlap = 0
@@ -57,11 +57,12 @@ if __name__ == "__main__":
     print("所有关键词: {}".format(all_keywords))
     #测试匹配函数
     test_question = "什么是人工智能？"
-    matched_question = match_question(test_question, question_keywords, knowledge)
+    matched_question = match_question(test_question, question_keywords)
     print("用户问题: {}".format(test_question))
     if matched_question:
         print("匹配到的问题: {}".format(matched_question))
         print("匹配到的答案: {}".format(knowledge[matched_question]))
     else:
-        print("抱歉，未找到相关答案……")
+        print("抱歉，未找到相关答案…请尝试其他问题。")
+    
     
